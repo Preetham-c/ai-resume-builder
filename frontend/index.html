@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Resume Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>AI Resume Builder</h1>
+  <p>Create ATS-friendly resumes in seconds 🚀</p>
+
+  <form id="resumeForm">
+    <input type="text" placeholder="Full Name" id="name" required>
+    <input type="email" placeholder="Email" id="email" required>
+    <input type="text" placeholder="Phone" id="phone" required>
+    <input type="text" placeholder="Address" id="address">
+    <input type="text" placeholder="LinkedIn URL" id="linkedin">
+
+    <input type="text" placeholder="Target Job Role" id="job_role">
+
+    <textarea placeholder="Professional Summary" id="summary"></textarea>
+    <textarea placeholder="Skills (comma separated)" id="skills"></textarea>
+    <textarea placeholder="Education" id="education"></textarea>
+    <textarea placeholder="Projects" id="projects"></textarea>
+    <textarea placeholder="Achievements" id="achievements"></textarea>
+    <textarea placeholder="Certifications" id="certifications"></textarea>
+
+    <select id="template">
+      <option value="classic">Classic</option>
+      <option value="modern">Modern</option>
+      <option value="two_column">Two Column</option>
+    </select>
+
+    <button type="submit">Generate Resume</button>
+  </form>
+
+  <p id="status"></p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
