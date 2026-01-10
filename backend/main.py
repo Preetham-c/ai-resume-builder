@@ -1,21 +1,31 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import uuid
 import os
 
 # 🔥 AI Refiner
-from backend.ai_refiner import refine_resume
+from ai_refiner import refine_resume
 
 # 📄 Resume templates
-from backend.templates.classic import generate_classic_resume
-from backend.templates.modern import generate_modern_resume
-from backend.templates.two_column import generate_two_column_resume
+from templates.classic import generate_classic_resume
+from templates.modern import generate_modern_resume
+from templates.two_column import generate_two_column_resume
 
 app = FastAPI()
 
+# ✅ CORS FIX (VERY IMPORTANT)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # allow GitHub Pages
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # ensure resumes folder exists
-os.makedirs("backend/resumes", exist_ok=True)
+os.makedirs("resumes", exist_ok=True)
 
 
 class ResumeInput(BaseModel):
@@ -24,7 +34,6 @@ class ResumeInput(BaseModel):
     phone: str
     address: str
     linkedin: str
-
     job_role: str
     summary: str
     skills: str
@@ -32,17 +41,20 @@ class ResumeInput(BaseModel):
     projects: str
     achievements: str
     certifications: str
+    template: str
 
-    template: str  # classic | modern | two_column
+
+@app.get("/")
+def home():
+    return {"status": "Backend running"}
 
 
 @app.post("/generate-resume")
 def generate_resume(data: ResumeInput):
     try:
         file_name = f"resume_{uuid.uuid4().hex}.pdf"
-        file_path = f"backend/resumes/{file_name}"
+        file_path = f"resumes/{file_name}"
 
-        # 🔥 STEP 4 — AI REFINE (FIXED INDENTATION)
         refined = refine_resume(data)
 
         data.summary = refined["summary"]
@@ -54,18 +66,12 @@ def generate_resume(data: ResumeInput):
 
         if template == "classic":
             generate_classic_resume(file_path, data)
-
         elif template == "modern":
             generate_modern_resume(file_path, data)
-
         elif template == "two_column":
             generate_two_column_resume(file_path, data)
-
         else:
-            return {
-                "error": "Invalid template selected",
-                "available_templates": ["classic", "modern", "two_column"]
-            }
+            return {"error": "Invalid template"}
 
         return FileResponse(
             path=file_path,
@@ -74,7 +80,4 @@ def generate_resume(data: ResumeInput):
         )
 
     except Exception as e:
-        return {
-            "error": "PDF generation failed",
-            "details": str(e)
-        }
+        return {"error": str(e)}
